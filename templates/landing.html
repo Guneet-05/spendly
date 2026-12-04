@@ -24,7 +24,7 @@
         </p>
         <div class="lp-hero-actions">
             <a href="{{ url_for('register') }}" class="lp-btn">Create free account</a>
-            <a href="#features" class="lp-btn">See how it works</a>
+            <button type="button" class="lp-btn" id="how-it-works-btn" aria-haspopup="dialog" aria-controls="video-modal">See how it works</button>
         </div>
     </div>
 
@@ -98,4 +98,59 @@
     </div>
 </section>
 
+<!-- "See how it works" video modal -->
+<div class="video-modal" id="video-modal" role="dialog" aria-modal="true" aria-label="How Spendly works" hidden>
+    <div class="video-modal-dialog">
+        <button type="button" class="video-modal-close" aria-label="Close video">&times;</button>
+        <div class="video-modal-frame">
+            {# Placeholder video — replace the ID in data-video-src with your own. #}
+            <iframe
+                data-video-src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?autoplay=1&rel=0"
+                title="How Spendly works"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const openBtn = document.getElementById('how-it-works-btn');
+    const modal = document.getElementById('video-modal');
+    const dialog = modal.querySelector('.video-modal-dialog');
+    const closeBtn = modal.querySelector('.video-modal-close');
+    const iframe = modal.querySelector('iframe');
+
+    function openModal() {
+        // Load the video only when the modal opens.
+        iframe.src = iframe.dataset.videoSrc;
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        closeBtn.focus();
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        // Unloading the iframe is what stops playback.
+        iframe.src = '';
+        document.body.style.overflow = '';
+        openBtn.focus();
+    }
+
+    openBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+
+    // Click on the dark overlay (outside the dialog) closes the modal.
+    modal.addEventListener('click', function (e) {
+        if (!dialog.contains(e.target)) closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+})();
+</script>
 {% endblock %}
