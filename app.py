@@ -1,8 +1,12 @@
-from flask import Flask, render_template
+import os
 
-from database.db import get_db, init_db, seed_db
+from flask import Flask, flash, redirect, render_template, request, url_for
+
+from database.db import create_user, get_db, init_db, seed_db
 
 app = Flask(__name__)
+# Dev-only fallback; set SECRET_KEY in the environment for anything real.
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 
 with app.app_context():
     init_db()
@@ -18,9 +22,29 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
+    if request.method == "GET":
+        return render_template("register.html")
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    if not name or not email or not password:
+        error = "All fields are required."
+    elif len(password) < 8:
+        error = "Password must be at least 8 characters."
+    elif create_user(name, email, password) is None:
+        error = "An account with that email already exists."
+    else:
+        flash("Account created! Please sign in.", "success")
+        return redirect(url_for("login"))
+
+    return (
+        render_template("register.html", error=error, name=name, email=email),
+        400,
+    )
 
 
 @app.route("/login")
