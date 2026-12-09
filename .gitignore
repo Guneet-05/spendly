@@ -8,3 +8,4 @@ __pycache__/
 .claude/plans/
 example.md
 file.txt
+spendly.db
