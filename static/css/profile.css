@@ -1,0 +1,273 @@
+/* ------------------------------------------------------------------ */
+/* Profile page (page-specific layout; shared bits live in style.css)  */
+/* ------------------------------------------------------------------ */
+
+.profile {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* User card ---------------------------------------------------------- */
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 2rem;
+}
+
+.profile-avatar {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+}
+
+.profile-identity { flex: 1; min-width: 0; }
+
+.profile-name {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.profile-email {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+}
+
+.profile-since {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* Stat row ----------------------------------------------------------- */
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+/* Two-column body ---------------------------------------------------- */
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.profile-panel {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 1.5rem;
+}
+
+.profile-panel__title {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+/* Category breakdown ------------------------------------------------- */
+
+.profile-breakdown {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.profile-breakdown__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.profile-breakdown__amount {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-breakdown__bar {
+    display: grid;
+    grid-template-columns: 1fr 2.5rem;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.profile-breakdown__percent {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Bars are <progress> elements: the width comes from the value
+   attribute, the colour from a per-category custom property. */
+.profile-bar {
+    --bar-color: var(--accent);
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--border-soft);
+    color: var(--bar-color);
+}
+
+.profile-bar::-webkit-progress-bar { background: var(--border-soft); }
+.profile-bar::-webkit-progress-value { background: var(--bar-color); border-radius: 999px; }
+.profile-bar::-moz-progress-bar { background: var(--bar-color); border-radius: 999px; }
+
+.profile-bar--food { --bar-color: var(--cat-food); }
+.profile-bar--transport { --bar-color: var(--cat-transport); }
+.profile-bar--bills { --bar-color: var(--cat-bills); }
+.profile-bar--health { --bar-color: var(--cat-health); }
+.profile-bar--entertainment { --bar-color: var(--cat-entertainment); }
+.profile-bar--shopping { --bar-color: var(--cat-shopping); }
+.profile-bar--other { --bar-color: var(--cat-other); }
+
+/* Transactions table ------------------------------------------------- */
+
+.profile-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.profile-table th {
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 0 0.75rem 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-table td {
+    padding: 0.85rem 0.75rem 0.85rem 0;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--ink-soft);
+    vertical-align: middle;
+}
+
+.profile-table tbody tr:last-child td { border-bottom: 0; }
+
+.profile-table__date { white-space: nowrap; color: var(--ink-muted); }
+
+.profile-table th.profile-table__num,
+.profile-table td.profile-table__num {
+    text-align: right;
+    padding-right: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-table td.profile-table__num {
+    font-weight: 500;
+    color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+    .profile-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .profile { padding: 2rem 1rem 3rem; }
+
+    .profile-card {
+        flex-wrap: wrap;
+        padding: 1.5rem;
+    }
+
+    .profile-name { font-size: 1.5rem; }
+    .profile-stats { grid-template-columns: 1fr; }
+    .profile-panel { padding: 1.25rem; }
+
+    /* Table rows become stacked cards so nothing scrolls sideways. */
+    .profile-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .profile-table,
+    .profile-table tbody { display: block; }
+
+    .profile-table tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "date amount"
+            "desc desc"
+            "cat  cat";
+        gap: 0.25rem 0.75rem;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .profile-table tbody tr:last-child { border-bottom: 0; }
+
+    .profile-table td {
+        display: block;
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .profile-table__date { grid-area: date; }
+    .profile-table__desc { grid-area: desc; color: var(--ink); }
+    .profile-table__cat { grid-area: cat; margin-top: 0.25rem; }
+    .profile-table td.profile-table__num { grid-area: amount; }
+}
