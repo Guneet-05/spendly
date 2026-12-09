@@ -1,7 +1,7 @@
 ---
-description: Create a spec file for the next Spendly feature
+description: Create a spec file and feature branch for the next Spendly step
 argument-hint: "Step number and feature name e.g. 2 registration"
-allowed-tools: Read, Write, Glob
+allowed-tools: Read, Write, Glob, Bash(git:*)
 ---
 
 You are a senior developer spinning up a new feature for the
@@ -9,7 +9,13 @@ Spendly expense tracker. Always follow the rules in CLAUDE.md.
 
 User input: $ARGUMENTS
 
-## Step 1 — Parse the arguments
+## Step 1 — Check working directory is clean
+Run `git status` and check for uncommitted, unstaged, or
+untracked files. If any exist, stop immediately and tell
+the user to commit or stash changes before proceeding.
+DO NOT CONTINUE until the working directory is clean.
+
+## Step 2 — Parse the arguments
 From $ARGUMENTS extract:
 
 1. `step_number` — zero-padded to 2 digits: 2 → 02, 11 → 11
@@ -29,14 +35,35 @@ From $ARGUMENTS extract:
 If you cannot infer these from $ARGUMENTS, ask the user
 to clarify before proceeding.
 
-## Step 2 — Research the codebase
+## Step 3 — Check branch name is not taken
+Run `git branch` to list existing branches.
+If `branch_name` is already taken, append a number:
+`feature/registration-01`, `feature/registration-02` etc.
+
+## Step 4 — Switch to main and pull latest
+Run:
+```
+git checkout main
+git pull origin main
+```
+
+## Step 5 — Create and switch to the feature branch
+Run:
+```
+git checkout -b <branch_name>
+```
+
+## Step 6 — Research the codebase
 Read these files before writing the spec:
 - `CLAUDE.md` — roadmap, conventions, schema
 - `app.py` — existing routes and structure
 - `database/db.py` — existing schema and functions
 - All files in `.claude/specs/` — avoid duplicating existing specs
 
-## Step 3 — Write the spec
+Check `CLAUDE.md` to confirm the requested step is not already
+marked complete. If it is, warn the user and stop.
+
+## Step 7 — Write the spec
 Generate a spec document with this exact structure:
 
 ---
@@ -86,11 +113,13 @@ A specific testable checklist. Each item must be
 something that can be verified by running the app.
 ---
 
-## Step 4 — Save the spec
+## Step 8 — Save the spec
 Save to: `.claude/specs/<step_number>-<feature_slug>.md`
 
-## Step 5 — Report to the user
+## Step 9 — Report to the user
 Print a short summary in this exact format:
+```
+Branch:    <branch_name>
 Spec file: .claude/specs/<step_number>-<feature_slug>.md
 Title:     <feature_title>
 ```
