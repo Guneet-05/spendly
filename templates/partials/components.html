@@ -1,0 +1,41 @@
+{#
+  Reusable UI macros. Styles live in static/css/style.css.
+  Usage: {% from "partials/components.html" import stat_card, cat_badge, empty_state %}
+#}
+{% from "partials/icons.html" import icon %}
+
+{# A labelled headline number. The value is passed as the call block body. #}
+{% macro stat_card(label, hint="") -%}
+<div class="stat-card">
+    <p class="stat-card__label">{{ label }}</p>
+    <p class="stat-card__value">{{ caller() }}</p>
+    {%- if hint %}
+    <p class="stat-card__hint">{{ hint }}</p>
+    {%- endif %}
+</div>
+{%- endmacro %}
+
+{# Category pill: icon + text, so colour is never the only signal. #}
+{% macro cat_badge(category) -%}
+{%- set icons = {
+    "Food": "utensils",
+    "Transport": "bus",
+    "Bills": "receipt",
+    "Health": "heart-pulse",
+    "Entertainment": "clapperboard",
+    "Shopping": "shopping-bag",
+    "Other": "circle-ellipsis"
+} -%}
+<span class="cat-badge cat-badge--{{ category | lower }}">
+    {{- icon(icons.get(category, "circle-ellipsis"), 16) }}
+    <span>{{ category }}</span>
+</span>
+{%- endmacro %}
+
+{# Shown when a list has nothing to display yet. #}
+{% macro empty_state(message) -%}
+<div class="empty-state">
+    {{ icon("receipt", 24) }}
+    <p>{{ message }}</p>
+</div>
+{%- endmacro %}

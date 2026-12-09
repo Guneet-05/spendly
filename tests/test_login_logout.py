@@ -25,7 +25,7 @@ def test_get_login_renders_form(client):
 def test_demo_login_redirects_and_shows_signed_in_nav(client):
     response = client.post("/login", data=DEMO)
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/")
+    assert response.headers["Location"].endswith("/profile")
     page = client.get("/").data
     assert b"Demo User" in page
     assert b"Sign out" in page
@@ -93,7 +93,7 @@ def test_login_page_redirects_when_signed_in(client):
     client.post("/login", data=DEMO)
     response = client.get("/login")
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/")
+    assert response.headers["Location"].endswith("/profile")
 
 
 def test_logout_redirects_flashes_once_and_signs_out(client):

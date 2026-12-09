@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 
 from flask import (
     Flask,
@@ -72,7 +73,7 @@ def inject_current_user():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("user_id"):
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
 
     if request.method == "GET":
         return render_template("login.html")
@@ -91,7 +92,7 @@ def login():
 
     session.clear()
     session["user_id"] = user["id"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/terms")
@@ -117,7 +118,57 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    return "Profile page — coming in Step 4"
+    user_id = session.get("user_id")
+    user_row = get_user_by_id(user_id) if user_id else None
+    if user_row is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    name = user_row["name"]
+    initials = "".join(part[0] for part in name.split()[:2]).upper() or "?"
+    member_since = datetime.strptime(
+        user_row["created_at"][:10], "%Y-%m-%d"
+    ).strftime("%b %Y")
+
+    # Hardcoded sample data: Step 5 replaces this with real queries.
+    stats = {
+        "total_spent": 7064.50,
+        "transaction_count": 14,
+        "top_category": "Shopping",
+        "top_category_amount": 2499.00,
+    }
+    categories = [
+        {"name": "Shopping", "total": 2499.00, "percent": 35},
+        {"name": "Bills", "total": 1840.00, "percent": 26},
+        {"name": "Food", "total": 1260.00, "percent": 18},
+        {"name": "Entertainment", "total": 600.00, "percent": 8},
+        {"name": "Transport", "total": 500.00, "percent": 7},
+        {"name": "Health", "total": 365.50, "percent": 5},
+    ]
+    transactions = [
+        {"date": "8 Dec 2026", "description": "Swiggy order",
+         "category": "Food", "amount": 420.00},
+        {"date": "7 Dec 2026", "description": "Metro card top-up",
+         "category": "Transport", "amount": 500.00},
+        {"date": "5 Dec 2026", "description": "Electricity bill",
+         "category": "Bills", "amount": 1840.00},
+        {"date": "4 Dec 2026", "description": "Pharmacy",
+         "category": "Health", "amount": 365.50},
+        {"date": "2 Dec 2026", "description": "Movie tickets",
+         "category": "Entertainment", "amount": 600.00},
+        {"date": "1 Dec 2026", "description": "Headphones",
+         "category": "Shopping", "amount": 2499.00},
+    ]
+
+    return render_template(
+        "profile.html",
+        user={"name": name, "email": user_row["email"]},
+        initials=initials,
+        member_since=member_since,
+        stats=stats,
+        categories=categories,
+        transactions=transactions,
+    )
 
 
 @app.route("/expenses/add")

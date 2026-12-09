@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Your profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+{% from "partials/components.html" import stat_card, cat_badge, empty_state %}
+{% from "partials/icons.html" import icon %}
+
+<div class="profile">
+
+    <section class="profile-card" aria-labelledby="profile-name">
+        <div class="profile-avatar" aria-hidden="true">{{ initials }}</div>
+        <div class="profile-identity">
+            <h1 id="profile-name" class="profile-name">{{ user.name }}</h1>
+            <p class="profile-email">{{ user.email }}</p>
+        </div>
+        <span class="profile-since">
+            {{ icon("calendar", 16) }}
+            Member since {{ member_since }}
+        </span>
+    </section>
+
+    <section class="profile-stats" aria-label="Spending summary">
+        {% call stat_card("Total spent", "this month") %}{{ "₹{:,.2f}".format(stats.total_spent) }}{% endcall %}
+        {% call stat_card("Transactions", "this month") %}{{ stats.transaction_count }}{% endcall %}
+        {% call stat_card("Top category", "₹{:,.2f}".format(stats.top_category_amount)) %}{{ cat_badge(stats.top_category) }}{% endcall %}
+    </section>
+
+    <div class="profile-grid">
+
+        <section class="profile-panel" aria-labelledby="breakdown-heading">
+            <h2 id="breakdown-heading" class="profile-panel__title">Spending by category</h2>
+            {% if categories %}
+            <ul class="profile-breakdown">
+                {% for c in categories %}
+                <li class="profile-breakdown__row">
+                    <div class="profile-breakdown__head">
+                        {{ cat_badge(c.name) }}
+                        <span class="profile-breakdown__amount">{{ "₹{:,.2f}".format(c.total) }}</span>
+                    </div>
+                    <div class="profile-breakdown__bar">
+                        <progress class="profile-bar profile-bar--{{ c.name | lower }}" max="100" value="{{ c.percent }}">{{ c.percent }}%</progress>
+                        <span class="profile-breakdown__percent">{{ c.percent }}%</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            {{ empty_state("No spending to break down yet.") }}
+            {% endif %}
+        </section>
+
+        <section class="profile-panel" aria-labelledby="recent-heading">
+            <h2 id="recent-heading" class="profile-panel__title">Recent transactions</h2>
+            {% if transactions %}
+            <table class="profile-table">
+                <caption class="sr-only">Your most recent transactions, newest first</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="profile-table__num">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr>
+                        <td class="profile-table__date">{{ t.date }}</td>
+                        <td class="profile-table__desc">{{ t.description }}</td>
+                        <td class="profile-table__cat">{{ cat_badge(t.category) }}</td>
+                        <td class="profile-table__num">{{ "₹{:,.2f}".format(t.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            {{ empty_state("No expenses yet.") }}
+            {% endif %}
+        </section>
+
+    </div>
+</div>
+{% endblock %}
