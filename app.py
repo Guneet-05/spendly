@@ -1,4 +1,6 @@
+import calendar
 import os
+from datetime import date, datetime
 
 from flask import (
     Flask,
@@ -28,6 +30,44 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 with app.app_context():
     init_db()
     seed_db()
+
+
+# ------------------------------------------------------------------ #
+# Date filter helpers                                                 #
+# ------------------------------------------------------------------ #
+
+def parse_date(value):
+    """Return the date for a YYYY-MM-DD string, or None if it is not one."""
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return None
+
+
+def months_ago(day, months):
+    """Return the date `months` before `day`, clamped to the month's end."""
+    year, month_index = divmod(day.year * 12 + day.month - 1 - months, 12)
+    month = month_index + 1
+    last_day = calendar.monthrange(year, month)[1]
+    return date(year, month, min(day.day, last_day))
+
+
+def date_presets(today):
+    """Return the quick-select ranges; "All Time" has no bounds."""
+    month_end = today.replace(
+        day=calendar.monthrange(today.year, today.month)[1]
+    )
+    ranges = [
+        ("This Month", today.replace(day=1), month_end),
+        ("Last 3 Months", months_ago(today, 3), today),
+        ("Last 6 Months", months_ago(today, 6), today),
+    ]
+    presets = [
+        {"label": label, "date_from": start.isoformat(), "date_to": end.isoformat()}
+        for label, start, end in ranges
+    ]
+    presets.append({"label": "All Time", "date_from": None, "date_to": None})
+    return presets
 
 
 # ------------------------------------------------------------------ #
@@ -126,16 +166,38 @@ def profile():
 
     initials = "".join(part[0] for part in user["name"].split()[:2]).upper() or "?"
 
+    # --- Date filter ---
+    start = parse_date(request.args.get("date_from"))
+    end = parse_date(request.args.get("date_to"))
+    date_from = date_to = None
+    if start and end:
+        if start > end:
+            flash("Start date must be before end date.", "error")
+        else:
+            date_from, date_to = start.isoformat(), end.isoformat()
+    date_range = {"date_from": date_from, "date_to": date_to}
+
+    presets = date_presets(date.today())
+    active_preset = next(
+        (
+            p["label"]
+            for p in presets
+            if (p["date_from"], p["date_to"]) == (date_from, date_to)
+        ),
+        None,
+    )
+    # --- end date filter ---
+
     # --- Transaction history (subagent 1) ---
-    transactions = queries.get_recent_transactions(user_id)
+    transactions = queries.get_recent_transactions(user_id, **date_range)
     # --- end transaction history ---
 
     # --- Summary stats (subagent 2) ---
-    stats = queries.get_summary_stats(user_id)
+    stats = queries.get_summary_stats(user_id, **date_range)
     # --- end summary stats ---
 
     # --- Category breakdown (subagent 3) ---
-    categories = queries.get_category_breakdown(user_id)
+    categories = queries.get_category_breakdown(user_id, **date_range)
     # --- end category breakdown ---
 
     return render_template(
@@ -146,6 +208,9 @@ def profile():
         stats=stats,
         categories=categories,
         transactions=transactions,
+        presets=presets,
+        active_preset=active_preset,
+        **date_range,
     )
 
 

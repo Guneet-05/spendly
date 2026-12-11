@@ -24,9 +24,36 @@
         </span>
     </section>
 
+    {% for message in get_flashed_messages(category_filter=["error"]) %}
+    <div class="auth-error profile-error" role="alert">{{ message }}</div>
+    {% endfor %}
+
+    <section class="profile-filter" aria-label="Filter by date">
+        <ul class="profile-filter__presets">
+            {% for p in presets %}
+            <li>
+                <a class="btn-ghost profile-filter__preset" href="{{ url_for('profile', date_from=p.date_from, date_to=p.date_to) }}"{% if p.label == active_preset %} aria-current="true"{% endif %}>{{ p.label }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+        <form class="profile-filter__form{% if not active_preset %} profile-filter__form--active{% endif %}" method="get" action="{{ url_for('profile') }}">
+            <label class="profile-filter__field">
+                <span>From</span>
+                <input class="form-input" type="date" name="date_from" value="{{ date_from or '' }}" required>
+            </label>
+            <label class="profile-filter__field">
+                <span>To</span>
+                <input class="form-input" type="date" name="date_to" value="{{ date_to or '' }}" required>
+            </label>
+            <button class="btn-primary" type="submit">Apply</button>
+        </form>
+    </section>
+
+    {% set period = "selected period" if date_from else "all time" %}
+
     <section class="profile-stats" aria-label="Spending summary">
-        {% call stat_card("Total spent", "all time") %}{{ "₹{:,.2f}".format(stats.total_spent) }}{% endcall %}
-        {% call stat_card("Transactions", "all time") %}{{ stats.transaction_count }}{% endcall %}
+        {% call stat_card("Total spent", period) %}{{ "₹{:,.2f}".format(stats.total_spent) }}{% endcall %}
+        {% call stat_card("Transactions", period) %}{{ stats.transaction_count }}{% endcall %}
         {% call stat_card("Top category", "₹{:,.2f}".format(categories[0].amount) if categories else "") %}{% if categories %}{{ cat_badge(stats.top_category) }}{% else %}{{ stats.top_category }}{% endif %}{% endcall %}
     </section>
 
@@ -50,7 +77,7 @@
                 {% endfor %}
             </ul>
             {% else %}
-            {{ empty_state("No spending to break down yet.") }}
+            {{ empty_state("No expenses in this period." if date_from else "No spending to break down yet.") }}
             {% endif %}
         </section>
 
@@ -79,7 +106,7 @@
                 </tbody>
             </table>
             {% else %}
-            {{ empty_state("No expenses yet.") }}
+            {{ empty_state("No expenses in this period." if date_from else "No expenses yet.") }}
             {% endif %}
         </section>
 
