@@ -72,7 +72,8 @@
 
 /* Date filter -------------------------------------------------------- */
 
-.profile-error { margin-bottom: 0; }
+.profile-error,
+.profile-success { margin-bottom: 0; }
 
 .profile-filter {
     display: flex;
@@ -273,6 +274,42 @@
 .profile-table td.profile-table__num {
     font-weight: 500;
     color: var(--ink);
+}
+
+/* Add expense modal -------------------------------------------------- */
+
+.expense-modal {
+    /* The global reset zeroes margins, which would stop the dialog centring. */
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-width: var(--auth-width);
+    padding: 2rem;
+    background: var(--paper-card);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.expense-modal::backdrop { background: rgba(15, 15, 15, 0.45); }
+
+.expense-modal__title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 1.25rem;
+}
+
+.expense-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.expense-modal__cancel {
+    font-family: var(--font-body);
+    cursor: pointer;
 }
 
 /* ------------------------------------------------------------------ */
