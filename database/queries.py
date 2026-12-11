@@ -25,15 +25,23 @@ def get_user_by_id(user_id):
     }
 
 
+def _range_params(date_from, date_to):
+    """Bind values for the date condition; filters only with both bounds."""
+    if date_from and date_to:
+        return (date_from, date_from, date_to)
+    return (None, None, None)
+
+
 # --- Transaction history (subagent 1) ---------------------------------
-def get_recent_transactions(user_id, limit=10):
+def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """Return the user's latest expenses, newest first."""
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = ? AND (? IS NULL OR date BETWEEN ? AND ?) "
+            "ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, *_range_params(date_from, date_to), limit),
         ).fetchall()
     finally:
         conn.close()
@@ -53,21 +61,24 @@ def get_recent_transactions(user_id, limit=10):
 
 
 # --- Summary stats (subagent 2) ---------------------------------------
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, date_from=None, date_to=None):
     """Return total spent, transaction count and top category."""
+    params = (user_id, *_range_params(date_from, date_to))
     conn = get_db()
     try:
         totals = conn.execute(
             "SELECT COALESCE(SUM(amount), 0) AS total_spent, "
-            "COUNT(*) AS transaction_count FROM expenses WHERE user_id = ?",
-            (user_id,),
+            "COUNT(*) AS transaction_count FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date BETWEEN ? AND ?)",
+            params,
         ).fetchone()
         # Rounded so float noise (0.1 + 0.2 vs 0.3) does not break ties.
         top = conn.execute(
             "SELECT category FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date BETWEEN ? AND ?) "
             "GROUP BY category "
             "ORDER BY ROUND(SUM(amount), 2) DESC, category ASC LIMIT 1",
-            (user_id,),
+            params,
         ).fetchone()
     finally:
         conn.close()
@@ -80,15 +91,16 @@ def get_summary_stats(user_id):
 
 
 # --- Category breakdown (subagent 3) ----------------------------------
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, date_from=None, date_to=None):
     """Return per-category totals and percentages, largest first."""
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT category, ROUND(SUM(amount), 2) AS amount FROM expenses "
-            "WHERE user_id = ? GROUP BY category "
+            "WHERE user_id = ? AND (? IS NULL OR date BETWEEN ? AND ?) "
+            "GROUP BY category "
             "ORDER BY amount DESC, category ASC",
-            (user_id,),
+            (user_id, *_range_params(date_from, date_to)),
         ).fetchall()
     finally:
         conn.close()
