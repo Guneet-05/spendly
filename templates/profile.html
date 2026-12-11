@@ -25,9 +25,9 @@
     </section>
 
     <section class="profile-stats" aria-label="Spending summary">
-        {% call stat_card("Total spent", "this month") %}{{ "₹{:,.2f}".format(stats.total_spent) }}{% endcall %}
-        {% call stat_card("Transactions", "this month") %}{{ stats.transaction_count }}{% endcall %}
-        {% call stat_card("Top category", "₹{:,.2f}".format(stats.top_category_amount)) %}{{ cat_badge(stats.top_category) }}{% endcall %}
+        {% call stat_card("Total spent", "all time") %}{{ "₹{:,.2f}".format(stats.total_spent) }}{% endcall %}
+        {% call stat_card("Transactions", "all time") %}{{ stats.transaction_count }}{% endcall %}
+        {% call stat_card("Top category", "₹{:,.2f}".format(categories[0].amount) if categories else "") %}{% if categories %}{{ cat_badge(stats.top_category) }}{% else %}{{ stats.top_category }}{% endif %}{% endcall %}
     </section>
 
     <div class="profile-grid">
@@ -40,11 +40,11 @@
                 <li class="profile-breakdown__row">
                     <div class="profile-breakdown__head">
                         {{ cat_badge(c.name) }}
-                        <span class="profile-breakdown__amount">{{ "₹{:,.2f}".format(c.total) }}</span>
+                        <span class="profile-breakdown__amount">{{ "₹{:,.2f}".format(c.amount) }}</span>
                     </div>
                     <div class="profile-breakdown__bar">
-                        <progress class="profile-bar profile-bar--{{ c.name | lower }}" max="100" value="{{ c.percent }}">{{ c.percent }}%</progress>
-                        <span class="profile-breakdown__percent">{{ c.percent }}%</span>
+                        <progress class="profile-bar profile-bar--{{ c.name | lower }}" max="100" value="{{ c.pct }}">{{ c.pct }}%</progress>
+                        <span class="profile-breakdown__percent">{{ c.pct }}%</span>
                     </div>
                 </li>
                 {% endfor %}

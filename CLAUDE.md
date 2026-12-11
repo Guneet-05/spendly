@@ -73,7 +73,7 @@ pytest -s
 | `GET /register` | Implemented — renders `register.html` |
 | `GET /login` | Implemented — renders `login.html` |
 | `GET /logout` | Implemented — clears session, redirects to `login` |
-| `GET /profile` | Implemented — renders `profile.html` with hardcoded sample data (real data in Step 5) |
+| `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data from SQLite |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
