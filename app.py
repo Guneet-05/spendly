@@ -1,10 +1,12 @@
 import calendar
+import math
 import os
 from datetime import date, datetime
 
 from flask import (
     Flask,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -15,6 +17,8 @@ from werkzeug.security import check_password_hash
 
 from database import queries
 from database.db import (
+    CATEGORIES,
+    create_expense,
     create_user,
     get_db,
     get_user_by_email,
@@ -68,6 +72,46 @@ def date_presets(today):
     ]
     presets.append({"label": "All Time", "date_from": None, "date_to": None})
     return presets
+
+
+# ------------------------------------------------------------------ #
+# Expense form helpers                                                #
+# ------------------------------------------------------------------ #
+
+# Upper bound keeps sums finite; huge values would break the profile totals.
+MAX_AMOUNT = 10_000_000
+MAX_DESCRIPTION_LENGTH = 200
+
+
+def parse_expense_form(form):
+    """Return (values, None) for a valid expense form, else (None, error)."""
+    try:
+        amount = round(float(form.get("amount", "")), 2)
+    except ValueError:
+        return None, "Enter a valid amount."
+    if not math.isfinite(amount) or amount <= 0:
+        return None, "Amount must be greater than zero."
+    if amount > MAX_AMOUNT:
+        return None, "Amount cannot be more than ₹1,00,00,000."
+
+    category = form.get("category", "")
+    if category not in CATEGORIES:
+        return None, "Choose a category."
+
+    spent_on = parse_date(form.get("date"))
+    if spent_on is None:
+        return None, "Enter a valid date."
+
+    description = form.get("description", "").strip()
+    if len(description) > MAX_DESCRIPTION_LENGTH:
+        return None, "Description cannot be longer than 200 characters."
+
+    return {
+        "amount": amount,
+        "category": category,
+        "date": spent_on.isoformat(),
+        "description": description or None,
+    }, None
 
 
 # ------------------------------------------------------------------ #
@@ -145,6 +189,22 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.route("/expenses/add", methods=["POST"])
+def add_expense():
+    user_id = session.get("user_id")
+    if not user_id or get_user_by_id(user_id) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    expense, error = parse_expense_form(request.form)
+    if error:
+        return jsonify(error=error), 400
+
+    expense_id = create_expense(user_id, **expense)
+    flash("Expense added.", "success")
+    return jsonify(id=expense_id), 201
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
@@ -210,13 +270,10 @@ def profile():
         transactions=transactions,
         presets=presets,
         active_preset=active_preset,
+        expense_categories=CATEGORIES,
+        today=date.today().isoformat(),
         **date_range,
     )
-
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
 
 
 @app.route("/expenses/<int:id>/edit")

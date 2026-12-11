@@ -22,7 +22,12 @@
             {{ icon("calendar", 16) }}
             Member since {{ member_since }}
         </span>
+        <button class="btn-primary" type="button" id="expense-open">Add expense</button>
     </section>
+
+    {% for message in get_flashed_messages(category_filter=["success"]) %}
+    <div class="auth-success profile-success" role="status">{{ message }}</div>
+    {% endfor %}
 
     {% for message in get_flashed_messages(category_filter=["error"]) %}
     <div class="auth-error profile-error" role="alert">{{ message }}</div>
@@ -111,5 +116,37 @@
         </section>
 
     </div>
+
+    <dialog class="expense-modal" id="expense-dialog" aria-labelledby="expense-title">
+        <h2 id="expense-title" class="expense-modal__title">Add expense</h2>
+        <form method="post" action="{{ url_for('add_expense') }}">
+            <div class="auth-error" role="alert" hidden></div>
+            <div class="form-group">
+                <label for="expense-amount">Amount (₹)</label>
+                <input class="form-input" id="expense-amount" type="number" name="amount" step="0.01" min="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="expense-category">Category</label>
+                <select class="form-input" id="expense-category" name="category" required>
+                    <option value="" selected disabled>Choose a category</option>
+                    {% for name in expense_categories %}
+                    <option value="{{ name }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="expense-date">Date</label>
+                <input class="form-input" id="expense-date" type="date" name="date" value="{{ today }}" required>
+            </div>
+            <div class="form-group">
+                <label for="expense-description">Description (optional)</label>
+                <input class="form-input" id="expense-description" type="text" name="description" maxlength="200">
+            </div>
+            <div class="expense-modal__actions">
+                <button class="btn-ghost expense-modal__cancel" type="button">Cancel</button>
+                <button class="btn-primary" type="submit">Save expense</button>
+            </div>
+        </form>
+    </dialog>
 </div>
 {% endblock %}

@@ -74,7 +74,7 @@ pytest -s
 | `GET /login` | Implemented — renders `login.html` |
 | `GET /logout` | Implemented — clears session, redirects to `login` |
 | `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data from SQLite |
-| `GET /expenses/add` | Stub — Step 7 |
+| `POST /expenses/add` | Implemented — saves an expense from the profile page modal, returns JSON |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 
