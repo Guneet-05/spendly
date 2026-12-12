@@ -38,7 +38,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ? AND (? IS NULL OR date BETWEEN ? AND ?) "
             "ORDER BY date DESC, id DESC LIMIT ?",
             (user_id, *_range_params(date_from, date_to), limit),
@@ -55,6 +55,10 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
                 "description": row["description"] or "—",
                 "category": row["category"],
                 "amount": row["amount"],
+                # Unformatted values, used to fill the edit form.
+                "id": row["id"],
+                "date_iso": row["date"],
+                "description_raw": row["description"] or "",
             }
         )
     return transactions

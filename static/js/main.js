@@ -1,6 +1,6 @@
 // main.js — students will add JavaScript here as features are built
 
-// Add expense modal (profile page)
+// Add / edit expense modal (profile page)
 (function () {
     const dialog = document.getElementById("expense-dialog");
     if (!dialog) return;
@@ -20,10 +20,38 @@
         saveButton.disabled = false;
     }
 
-    document.getElementById("expense-open").addEventListener("click", function () {
+    const title = dialog.querySelector(".expense-modal__title");
+    // The HTML holds the "add" version of the modal; editing overrides it.
+    const addMode = {
+        url: form.getAttribute("action"),
+        title: title.textContent,
+        button: saveButton.textContent,
+    };
+
+    function openModal(url, heading, buttonText, values) {
         form.reset();
         showError("");
+        saveButton.disabled = false;
+        form.setAttribute("action", url);
+        title.textContent = heading;
+        saveButton.textContent = buttonText;
+        for (const [name, value] of Object.entries(values)) {
+            form.elements[name].value = value;
+        }
         dialog.showModal();
+    }
+
+    document.getElementById("expense-open").addEventListener("click", function () {
+        openModal(addMode.url, addMode.title, addMode.button, {});
+    });
+
+    document.querySelectorAll(".profile-table__edit").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const { url, amount, category, date, description } = button.dataset;
+            openModal(url, "Edit expense", "Save changes", {
+                amount, category, date, description,
+            });
+        });
     });
 
     dialog.querySelector(".expense-modal__cancel").addEventListener("click", function () {
@@ -43,7 +71,7 @@
 
             if (response.redirected) {
                 window.location.assign(response.url);
-            } else if (response.status === 201) {
+            } else if (response.status === 200 || response.status === 201) {
                 window.location.reload();
             } else if (response.status === 400) {
                 fail((await response.json()).error || genericError);

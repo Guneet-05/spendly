@@ -75,7 +75,7 @@ pytest -s
 | `GET /logout` | Implemented — clears session, redirects to `login` |
 | `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data from SQLite |
 | `POST /expenses/add` | Implemented — saves an expense from the profile page modal, returns JSON |
-| `GET /expenses/<id>/edit` | Stub — Step 8 |
+| `POST /expenses/<id>/edit` | Implemented — updates the signed-in user's expense from the profile page modal, returns JSON |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**

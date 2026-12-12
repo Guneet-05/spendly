@@ -49,6 +49,7 @@ def expense(amount=10, category="Food", day="2026-01-15", description="Item"):
 
 # --- get_user_by_id -----------------------------------------------------
 
+
 def test_user_details():
     user_id = make_user()
     conn = db.get_db()
@@ -74,14 +75,21 @@ def test_unknown_user_is_none():
 
 # --- get_recent_transactions --------------------------------------------
 
+
 def test_transaction_keys_and_formatting():
     user_id = make_user(expenses=[expense(12.5, "Food", "2026-12-08", "Lunch")])
+    conn = db.get_db()
+    expense_id = conn.execute("SELECT id FROM expenses").fetchone()["id"]
+    conn.close()
     assert get_recent_transactions(user_id) == [
         {
             "date": "8 Dec 2026",
             "description": "Lunch",
             "category": "Food",
             "amount": 12.5,
+            "id": expense_id,
+            "date_iso": "2026-12-08",
+            "description_raw": "Lunch",
         }
     ]
 
@@ -122,6 +130,7 @@ def test_transaction_limit():
 
 # --- get_summary_stats --------------------------------------------------
 
+
 def test_stats_cover_all_time():
     user_id = make_user(
         expenses=[
@@ -137,9 +146,7 @@ def test_stats_cover_all_time():
 
 
 def test_top_category_uses_summed_amount():
-    user_id = make_user(
-        expenses=[expense(50, "Bills"), expense(30), expense(30)]
-    )
+    user_id = make_user(expenses=[expense(50, "Bills"), expense(30), expense(30)])
     assert get_summary_stats(user_id)["top_category"] == "Food"
 
 
@@ -155,6 +162,7 @@ def test_top_category_tie_ignores_float_noise():
 
 
 # --- get_category_breakdown ---------------------------------------------
+
 
 def test_breakdown_orders_by_amount_then_name():
     user_id = make_user(
@@ -193,6 +201,7 @@ def test_breakdown_pct_sums_to_100(count, expected):
 
 # --- empty and isolated users -------------------------------------------
 
+
 def test_user_without_expenses():
     user_id = make_user()
     assert get_summary_stats(user_id) == EMPTY_STATS
@@ -211,6 +220,7 @@ def test_users_only_see_their_own_expenses():
 
 
 # --- GET /profile -------------------------------------------------------
+
 
 def test_profile_redirects_when_signed_out(client):
     response = client.get("/profile")
@@ -250,9 +260,7 @@ def test_profile_shows_seed_user_data(client):
 
 def test_profile_for_new_user_shows_empty_states(client):
     make_user()
-    client.post(
-        "/login", data={"email": "a@example.com", "password": "password123"}
-    )
+    client.post("/login", data={"email": "a@example.com", "password": "password123"})
     response = client.get("/profile")
     page = response.get_data(as_text=True)
 

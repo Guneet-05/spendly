@@ -5,6 +5,7 @@ from datetime import date, datetime
 
 from flask import (
     Flask,
+    abort,
     flash,
     jsonify,
     redirect,
@@ -20,11 +21,11 @@ from database.db import (
     CATEGORIES,
     create_expense,
     create_user,
-    get_db,
     get_user_by_email,
     get_user_by_id,
     init_db,
     seed_db,
+    update_expense,
 )
 
 app = Flask(__name__)
@@ -39,6 +40,7 @@ with app.app_context():
 # ------------------------------------------------------------------ #
 # Date filter helpers                                                 #
 # ------------------------------------------------------------------ #
+
 
 def parse_date(value):
     """Return the date for a YYYY-MM-DD string, or None if it is not one."""
@@ -58,9 +60,7 @@ def months_ago(day, months):
 
 def date_presets(today):
     """Return the quick-select ranges; "All Time" has no bounds."""
-    month_end = today.replace(
-        day=calendar.monthrange(today.year, today.month)[1]
-    )
+    month_end = today.replace(day=calendar.monthrange(today.year, today.month)[1])
     ranges = [
         ("This Month", today.replace(day=1), month_end),
         ("Last 3 Months", months_ago(today, 3), today),
@@ -117,6 +117,7 @@ def parse_expense_form(form):
 # ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
+
 
 @app.route("/")
 def landing():
@@ -205,9 +206,27 @@ def add_expense():
     return jsonify(id=expense_id), 201
 
 
+@app.route("/expenses/<int:id>/edit", methods=["POST"])
+def edit_expense(id):
+    user_id = session.get("user_id")
+    if not user_id or get_user_by_id(user_id) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    expense, error = parse_expense_form(request.form)
+    if error:
+        return jsonify(error=error), 400
+
+    if not update_expense(id, user_id, **expense):
+        abort(404)
+    flash("Expense updated.", "success")
+    return jsonify(id=id), 200
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
+
 
 @app.route("/logout")
 def logout():
@@ -274,11 +293,6 @@ def profile():
         today=date.today().isoformat(),
         **date_range,
     )
-
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
 
 
 @app.route("/expenses/<int:id>/delete")

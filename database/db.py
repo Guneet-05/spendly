@@ -31,8 +31,7 @@ def init_db():
     """Create all tables if they do not already exist."""
     conn = get_db()
     try:
-        conn.execute(
-            """
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 name          TEXT NOT NULL,
@@ -40,10 +39,8 @@ def init_db():
                 password_hash TEXT NOT NULL,
                 created_at    TEXT DEFAULT (datetime('now'))
             )
-            """
-        )
-        conn.execute(
-            """
+            """)
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS expenses (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id     INTEGER NOT NULL REFERENCES users(id),
@@ -53,8 +50,7 @@ def init_db():
                 description TEXT,
                 created_at  TEXT DEFAULT (datetime('now'))
             )
-            """
-        )
+            """)
         conn.commit()
     finally:
         conn.close()
@@ -94,13 +90,29 @@ def create_expense(user_id, amount, category, date, description):
         conn.close()
 
 
+def update_expense(expense_id, user_id, amount, category, date, description):
+    """Update the user's expense; return False if they have no such expense."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? "
+            "WHERE id = ? AND user_id = ?",
+            (amount, category, date, description, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount == 1
+    except OverflowError:
+        # The id is too large for SQLite, so no such expense can exist.
+        return False
+    finally:
+        conn.close()
+
+
 def get_user_by_email(email):
     """Return the user row with this email, or None."""
     conn = get_db()
     try:
-        return conn.execute(
-            "SELECT * FROM users WHERE email = ?", (email,)
-        ).fetchone()
+        return conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     finally:
         conn.close()
 
@@ -109,9 +121,7 @@ def get_user_by_id(user_id):
     """Return the user row with this id, or None."""
     conn = get_db()
     try:
-        return conn.execute(
-            "SELECT * FROM users WHERE id = ?", (user_id,)
-        ).fetchone()
+        return conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     finally:
         conn.close()
 
