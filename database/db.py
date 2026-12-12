@@ -108,6 +108,23 @@ def update_expense(expense_id, user_id, amount, category, date, description):
         conn.close()
 
 
+def delete_expense(expense_id, user_id):
+    """Delete the user's expense; return False if they have no such expense."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount == 1
+    except OverflowError:
+        # The id is too large for SQLite, so no such expense can exist.
+        return False
+    finally:
+        conn.close()
+
+
 def get_user_by_email(email):
     """Return the user row with this email, or None."""
     conn = get_db()

@@ -108,13 +108,19 @@
                         <td class="profile-table__cat">{{ cat_badge(t.category) }}</td>
                         <td class="profile-table__num">{{ "₹{:,.2f}".format(t.amount) }}</td>
                         <td class="profile-table__actions">
-                            <button class="btn-ghost profile-table__edit" type="button"
-                                aria-label="Edit {{ t.description_raw or t.category }}, {{ t.date }}"
-                                data-url="{{ url_for('edit_expense', id=t.id) }}"
-                                data-amount="{{ '%.2f' % t.amount }}"
-                                data-category="{{ t.category }}"
-                                data-date="{{ t.date_iso }}"
-                                data-description="{{ t.description_raw }}">Edit</button>
+                            <div class="profile-table__buttons">
+                                <button class="btn-ghost profile-table__edit" type="button"
+                                    aria-label="Edit {{ t.description_raw or t.category }}, {{ t.date }}"
+                                    data-url="{{ url_for('edit_expense', id=t.id) }}"
+                                    data-amount="{{ '%.2f' % t.amount }}"
+                                    data-category="{{ t.category }}"
+                                    data-date="{{ t.date_iso }}"
+                                    data-description="{{ t.description_raw }}">Edit</button>
+                                <button class="btn-ghost profile-table__delete" type="button"
+                                    aria-label="Delete {{ t.description_raw or t.category }}, {{ t.date }}"
+                                    data-url="{{ url_for('delete_expense', id=t.id) }}"
+                                    data-summary="{{ t.description_raw or t.category }} · {{ t.date }} · {{ '₹{:,.2f}'.format(t.amount) }}">Delete</button>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -157,6 +163,17 @@
                 <button class="btn-primary" type="submit">Save expense</button>
             </div>
         </form>
+    </dialog>
+
+    <dialog class="expense-modal" id="expense-delete-dialog" aria-labelledby="expense-delete-title" aria-describedby="expense-delete-summary expense-delete-warning">
+        <h2 id="expense-delete-title" class="expense-modal__title">Delete expense?</h2>
+        <div class="auth-error" role="alert" hidden></div>
+        <p id="expense-delete-summary" class="expense-modal__summary"></p>
+        <p id="expense-delete-warning" class="expense-modal__warning">This cannot be undone.</p>
+        <div class="expense-modal__actions">
+            <button class="btn-ghost expense-modal__cancel" type="button">Cancel</button>
+            <button class="btn-primary expense-modal__delete" type="button">Delete</button>
+        </div>
     </dialog>
 </div>
 {% endblock %}

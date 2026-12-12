@@ -76,7 +76,7 @@ pytest -s
 | `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data from SQLite |
 | `POST /expenses/add` | Implemented — saves an expense from the profile page modal, returns JSON |
 | `POST /expenses/<id>/edit` | Implemented — updates the signed-in user's expense from the profile page modal, returns JSON |
-| `GET /expenses/<id>/delete` | Stub — Step 9 |
+| `POST /expenses/<id>/delete` | Implemented — deletes the signed-in user's expense after confirmation on the profile page, returns JSON |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
 

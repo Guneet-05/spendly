@@ -281,11 +281,26 @@
     padding-right: 0;
 }
 
-.profile-table__edit {
+.profile-table td.profile-table__actions { padding-left: 0.75rem; }
+
+.profile-table__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+}
+
+.profile-table__edit,
+.profile-table__delete {
     padding: 0.3rem 0.75rem;
     font-family: var(--font-body);
     font-size: 0.8rem;
     cursor: pointer;
+}
+
+.profile-table__delete:hover {
+    background: var(--danger-light);
+    border-color: var(--danger);
+    color: var(--danger);
 }
 
 /* Add / edit expense modal ------------------------------------------- */
@@ -323,6 +338,19 @@
     font-family: var(--font-body);
     cursor: pointer;
 }
+
+.expense-modal__summary {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.expense-modal__warning {
+    color: var(--ink-muted);
+    margin: 0.25rem 0 1.25rem;
+}
+
+.expense-modal__delete,
+.expense-modal__delete:hover { background: var(--danger); }
 
 /* ------------------------------------------------------------------ */
 /* Responsive                                                          */

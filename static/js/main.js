@@ -83,3 +83,58 @@
         }
     });
 })();
+
+// Delete expense confirmation (profile page)
+(function () {
+    const dialog = document.getElementById("expense-delete-dialog");
+    if (!dialog) return;
+
+    const summary = dialog.querySelector(".expense-modal__summary");
+    const errorBox = dialog.querySelector(".auth-error");
+    const deleteButton = dialog.querySelector(".expense-modal__delete");
+    const genericError = "Could not delete the expense. Please try again.";
+    let deleteUrl = "";
+
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.hidden = !message;
+    }
+
+    function fail() {
+        showError(genericError);
+        deleteButton.disabled = false;
+    }
+
+    document.querySelectorAll(".profile-table__delete").forEach(function (button) {
+        button.addEventListener("click", function () {
+            deleteUrl = button.dataset.url;
+            summary.textContent = button.dataset.summary;
+            showError("");
+            deleteButton.disabled = false;
+            dialog.showModal();
+        });
+    });
+
+    dialog.querySelector(".expense-modal__cancel").addEventListener("click", function () {
+        dialog.close();
+    });
+
+    deleteButton.addEventListener("click", async function () {
+        showError("");
+        deleteButton.disabled = true;
+
+        try {
+            const response = await fetch(deleteUrl, { method: "POST" });
+
+            if (response.redirected) {
+                window.location.assign(response.url);
+            } else if (response.status === 200) {
+                window.location.reload();
+            } else {
+                fail();
+            }
+        } catch (error) {
+            fail();
+        }
+    });
+})();
