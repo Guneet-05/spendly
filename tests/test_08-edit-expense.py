@@ -967,12 +967,12 @@ class TestEditMarkup:
         assert hostile in button.data_values(), "Value must survive intact"
         assert not [s for s in page.find_all("script") if "alert(1)" in s.text()]
 
-    def test_profile_has_one_dialog_that_renders_in_add_mode(
+    def test_profile_expense_dialog_renders_in_add_mode(
         self, app, auth_client, expense_id
     ):
         _assert_saved(_edit(auth_client, expense_id), expense_id)
 
-        dialog = _profile(auth_client).one("dialog")
+        dialog = _profile(auth_client).one("dialog", id="expense-dialog")
         form = dialog.one("form")
 
         assert "open" not in dialog.attrs

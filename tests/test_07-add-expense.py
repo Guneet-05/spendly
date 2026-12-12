@@ -641,7 +641,7 @@ class TestModalMarkup:
         self, auth_client
     ):
         page = _profile(auth_client)
-        dialog = page.one("dialog")
+        dialog = page.one("dialog", id="expense-dialog")
         assert "open" not in dialog.attrs, "The modal must start closed"
 
         inside = dialog.find_all("button")
@@ -652,7 +652,7 @@ class TestModalMarkup:
         assert len(openers) == 1
 
     def test_dialog_has_save_and_cancel_buttons(self, auth_client):
-        dialog = _profile(auth_client).one("dialog")
+        dialog = _profile(auth_client).one("dialog", id="expense-dialog")
         buttons = {b.text(): b for b in dialog.find_all("button")}
         assert "Save expense" in buttons and "Cancel" in buttons
         assert buttons["Save expense"].attrs.get("type", "submit") == "submit"
@@ -661,7 +661,7 @@ class TestModalMarkup:
         )
 
     def test_dialog_form_posts_to_add_expense_url(self, app, auth_client):
-        form = _profile(auth_client).one("dialog").one("form")
+        form = _profile(auth_client).one("dialog", id="expense-dialog").one("form")
         assert form.attrs.get("method", "").lower() == "post"
         assert form.attrs.get("action") == _url(app, "add_expense")
 
@@ -669,7 +669,7 @@ class TestModalMarkup:
         page = _profile(
             auth_client, environ_overrides={"SCRIPT_NAME": "/prefix"}
         )
-        form = page.one("dialog").one("form")
+        form = page.one("dialog", id="expense-dialog").one("form")
         assert form.attrs.get("action") == "/prefix/expenses/add", (
             "The action must be built with url_for()"
         )
@@ -677,7 +677,7 @@ class TestModalMarkup:
     def test_dialog_amount_field_attributes_and_rupee_label(
         self, auth_client
     ):
-        dialog = _profile(auth_client).one("dialog")
+        dialog = _profile(auth_client).one("dialog", id="expense-dialog")
         field = dialog.one("input", name="amount")
         assert field.attrs.get("type") == "number"
         assert field.attrs.get("step") == "0.01"
@@ -689,7 +689,7 @@ class TestModalMarkup:
     def test_dialog_category_select_lists_all_seven_categories(
         self, auth_client
     ):
-        select = _profile(auth_client).one("dialog").one(
+        select = _profile(auth_client).one("dialog", id="expense-dialog").one(
             "select", name="category"
         )
         assert "required" in select.attrs
@@ -704,7 +704,7 @@ class TestModalMarkup:
     ):
         app_module.CATEGORIES.append("Sentinel")
         try:
-            select = _profile(auth_client).one("dialog").one(
+            select = _profile(auth_client).one("dialog", id="expense-dialog").one(
                 "select", name="category"
             )
         finally:
@@ -717,7 +717,7 @@ class TestModalMarkup:
         self, auth_client
     ):
         before = date.today().isoformat()
-        field = _profile(auth_client).one("dialog").one("input", name="date")
+        field = _profile(auth_client).one("dialog", id="expense-dialog").one("input", name="date")
         after = date.today().isoformat()
 
         assert field.attrs.get("type") == "date"
@@ -730,7 +730,7 @@ class TestModalMarkup:
     def test_dialog_description_field_is_optional_with_maxlength_200(
         self, auth_client
     ):
-        field = _profile(auth_client).one("dialog").one(
+        field = _profile(auth_client).one("dialog", id="expense-dialog").one(
             "input", name="description"
         )
         assert field.attrs.get("type", "text") == "text"
@@ -738,11 +738,11 @@ class TestModalMarkup:
         assert "required" not in field.attrs
 
     def test_dialog_has_no_user_id_field(self, auth_client):
-        dialog = _profile(auth_client).one("dialog")
+        dialog = _profile(auth_client).one("dialog", id="expense-dialog")
         assert dialog.find_all(name="user_id") == []
 
     def test_dialog_reuses_existing_form_classes(self, auth_client):
-        dialog = _profile(auth_client).one("dialog")
+        dialog = _profile(auth_client).one("dialog", id="expense-dialog")
         groups = [n for n in dialog.walk() if "form-group" in n.classes()]
         assert len(groups) == 4, "One form-group per field"
         fields = [
