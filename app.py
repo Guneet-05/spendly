@@ -40,6 +40,7 @@ with app.app_context():
 # Date filter helpers                                                 #
 # ------------------------------------------------------------------ #
 
+
 def parse_date(value):
     """Return the date for a YYYY-MM-DD string, or None if it is not one."""
     try:
@@ -58,9 +59,7 @@ def months_ago(day, months):
 
 def date_presets(today):
     """Return the quick-select ranges; "All Time" has no bounds."""
-    month_end = today.replace(
-        day=calendar.monthrange(today.year, today.month)[1]
-    )
+    month_end = today.replace(day=calendar.monthrange(today.year, today.month)[1])
     ranges = [
         ("This Month", today.replace(day=1), month_end),
         ("Last 3 Months", months_ago(today, 3), today),
@@ -117,6 +116,7 @@ def parse_expense_form(form):
 # ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
+
 
 @app.route("/")
 def landing():
@@ -208,6 +208,7 @@ def add_expense():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
+
 
 @app.route("/logout")
 def logout():
