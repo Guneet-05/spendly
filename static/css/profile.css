@@ -276,7 +276,19 @@
     color: var(--ink);
 }
 
-/* Add expense modal -------------------------------------------------- */
+.profile-table td.profile-table__actions {
+    text-align: right;
+    padding-right: 0;
+}
+
+.profile-table__edit {
+    padding: 0.3rem 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+/* Add / edit expense modal ------------------------------------------- */
 
 .expense-modal {
     /* The global reset zeroes margins, which would stop the dialog centring. */
@@ -360,7 +372,7 @@
         grid-template-areas:
             "date amount"
             "desc desc"
-            "cat  cat";
+            "cat  actions";
         gap: 0.25rem 0.75rem;
         padding: 0.85rem 0;
         border-bottom: 1px solid var(--border-soft);
@@ -378,4 +390,5 @@
     .profile-table__desc { grid-area: desc; color: var(--ink); }
     .profile-table__cat { grid-area: cat; margin-top: 0.25rem; }
     .profile-table td.profile-table__num { grid-area: amount; }
+    .profile-table td.profile-table__actions { grid-area: actions; }
 }

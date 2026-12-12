@@ -78,12 +78,18 @@ def test_unknown_user_is_none():
 
 def test_transaction_keys_and_formatting():
     user_id = make_user(expenses=[expense(12.5, "Food", "2026-12-08", "Lunch")])
+    conn = db.get_db()
+    expense_id = conn.execute("SELECT id FROM expenses").fetchone()["id"]
+    conn.close()
     assert get_recent_transactions(user_id) == [
         {
             "date": "8 Dec 2026",
             "description": "Lunch",
             "category": "Food",
             "amount": 12.5,
+            "id": expense_id,
+            "date_iso": "2026-12-08",
+            "description_raw": "Lunch",
         }
     ]
 
